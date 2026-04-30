@@ -258,16 +258,50 @@ const mobileMenu = document.getElementById('mobileMenu');
 hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
 document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => mobileMenu.classList.remove('open')));
 
-// ══ Form ══
-function handleFormSubmit(e) {
+// ══ Form — posts to Convex HTTP endpoint ══
+async function handleFormSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('submitBtn');
-  btn.textContent = 'Sending…'; btn.disabled = true;
-  setTimeout(() => {
-    document.getElementById('formSuccess').style.display = 'block';
-    btn.style.display = 'none';
-    e.target.reset();
-  }, 1200);
+  const successEl = document.getElementById('formSuccess');
+  const form = e.target;
+
+  btn.textContent = 'Sending… ✿'; btn.disabled = true;
+
+  const payload = {
+    name:    form.name.value.trim(),
+    phone:   form.phone.value.trim(),
+    event:   form.event?.value || undefined,
+    date:    form.date?.value  || undefined,
+    message: form.message?.value.trim() || undefined,
+  };
+
+  try {
+    const base = (window.SITE_CONFIG && window.SITE_CONFIG.CONVEX_SITE_URL)
+      ? window.SITE_CONFIG.CONVEX_SITE_URL
+      : 'https://strong-rook-626.convex.site';
+
+    const res = await fetch(`${base}/submit-enquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      successEl.textContent = '✓ Thank you! Abu will reach out shortly on WhatsApp or call.';
+      successEl.style.color = '#8fac8a';
+      successEl.style.display = 'block';
+      btn.style.display = 'none';
+      form.reset();
+    } else {
+      throw new Error(data.error || 'Failed');
+    }
+  } catch (err) {
+    successEl.textContent = '⚠ Could not send. Please WhatsApp us at 9072234430.';
+    successEl.style.color = '#c9705a';
+    successEl.style.display = 'block';
+    btn.textContent = 'Try Again ✿'; btn.disabled = false;
+  }
 }
 
 // ══ Preloader ══
