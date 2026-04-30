@@ -1,0 +1,14 @@
+{
+  "name": "abu-sufiyan-florist",
+  "version": "1.0.0",
+  "description": "Portfolio for Abu Sufiyan — Master Florist, Ernakulam Kerala",
+  "private": true,
+  "scripts": {
+    "dev": "npx convex dev",
+    "deploy": "npx convex deploy"
+  },
+  "dependencies": {
+    "convex": "^1.13.0"
+  },
+  "devDependencies": {}
+}
